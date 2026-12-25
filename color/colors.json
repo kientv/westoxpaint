@@ -1,0 +1,9 @@
+[
+    {"file_name": "family-colors.json","Name":"Màu thường dùng","Order":null},
+    {"file_name": "classic-colors.json","Name":"Classic colors","Order":null},
+    {"file_name":"historical-colors.json","Name":"Historical colors","Order":null},
+    {"file_name":"america-colors.json","Name":"America colors","Order":null},
+    {"file_name":"ofwhite-colors.json","Name":"Ofwhite colors","Order":null},
+    {"file_name":"ngoaithat.json","Name":"Màu ngoại thất phổ biến","Order":null},
+    {"file_name":"noithat.json","Name":"Màu nội thất phổ biến","Order":null}
+]
