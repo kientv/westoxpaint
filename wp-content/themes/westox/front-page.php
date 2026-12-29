@@ -43,7 +43,7 @@ $shop_url = home_url('/san-pham/');
       if (preg_match('/\b(WestColor(?:\.[A-Za-z]+)?|WestFlex(?:\.[A-Za-z]+)?|PC\s*Resin|WX\s*-\s*[A-Z0-9-]+|CR\s*-\s*\d+|FC\s*-\s*[A-Z0-9-]+|Hy-?Tech\s+[A-Za-z]+|PRI\s*Primer)\b/iu', $name, $m)) {
           $short = preg_replace('/\s*-\s*/', '-', trim($m[1]));
       } else {
-          $short = wp_trim_words($name, 3, '');
+          $short = rtrim(wp_trim_words($name, 3, ''), " \t\n\r\0\x0B-–—");
       }
       $vol = preg_match('/(\d+(?:[.,]\d+)?)\s*(lít|lit|kg)/iu', $name, $vm) ? ($vm[1] . ' ' . mb_strtolower($vm[2], 'UTF-8')) : '';
       $is_simple = $p->is_type('simple') && $p->is_purchasable() && $p->is_in_stock();

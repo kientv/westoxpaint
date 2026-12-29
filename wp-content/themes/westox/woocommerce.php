@@ -26,7 +26,17 @@
     </div>
     <nav class="catalog-pager" aria-label="Phân trang"><?php echo wp_kses_post(paginate_links(['prev_text' => '‹ Trước', 'next_text' => 'Sau ›'])); ?></nav>
   <?php else : ?>
-    <p>Không tìm thấy sản phẩm phù hợp.</p>
+    <section class="wx-empty-cart">
+      <div class="wx-empty-ico" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </div>
+      <h2>Chưa có sản phẩm phù hợp</h2>
+      <p>Danh mục hoặc từ khóa bạn tìm hiện chưa có sản phẩm nào. Bạn có thể xem toàn bộ hệ sinh thái sơn Westox hoặc liên hệ để được tư vấn chọn dòng sơn phù hợp.</p>
+      <div class="wx-empty-actions">
+        <a class="btn alt" href="<?php echo esc_url(home_url('/san-pham/')); ?>">Xem tất cả sản phẩm</a>
+        <a class="btn" href="<?php echo esc_url(home_url('/lien-he/')); ?>">Nhận báo giá, tư vấn</a>
+      </div>
+    </section>
   <?php endif; ?>
 </main>
 <?php endif; get_footer();

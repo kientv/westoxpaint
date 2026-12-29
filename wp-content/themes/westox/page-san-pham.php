@@ -37,7 +37,17 @@
         ?></nav>
       <?php endif; ?>
     <?php else : ?>
-      <p>Hiện chưa có sản phẩm nào.</p>
+      <section class="wx-empty-cart">
+        <div class="wx-empty-ico" aria-hidden="true">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </div>
+        <h2>Hiện chưa có sản phẩm nào</h2>
+        <p>Hệ thống đang cập nhật sản phẩm mới. Vui lòng quay lại sau hoặc liên hệ trực tiếp để được tư vấn &amp; báo giá nhanh.</p>
+        <div class="wx-empty-actions">
+          <a class="btn alt" href="<?php echo esc_url(home_url('/')); ?>">Về trang chủ</a>
+          <a class="btn" href="<?php echo esc_url(home_url('/lien-he/')); ?>">Nhận báo giá, tư vấn</a>
+        </div>
+      </section>
     <?php endif;
   endif; ?>
 </main>
