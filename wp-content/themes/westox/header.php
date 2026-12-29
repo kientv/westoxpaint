@@ -3,15 +3,26 @@
 <div class="top">
   <div class="wrap top-inner">
     <div class="top-usp">
-      <?php foreach (array_filter(array_map('trim', explode('·', wx('topbar')))) as $item) : ?>
-        <span class="top-item"><?php echo esc_html($item); ?></span>
+      <?php
+      $top_icons = [
+          '<span class="top-ico" aria-hidden="true">🎨</span>',
+          '<span class="top-ico" aria-hidden="true">🎯</span>',
+          '<span class="top-ico" aria-hidden="true">🚚</span>',
+      ];
+      foreach (array_values(array_filter(array_map('trim', explode('·', wx('topbar'))))) as $i => $item) : ?>
+        <span class="top-item"><?php echo $top_icons[$i % count($top_icons)]; ?><?php echo esc_html($item); ?></span>
       <?php endforeach; ?>
     </div>
     <div class="top-hotline">
       <span>Hotline:</span>
       <?php
+      $all_hl = wx_hotlines();
+      $top_hl = [];
+      if (isset($all_hl['TP.HCM'])) $top_hl['TP.HCM'] = $all_hl['TP.HCM'];
+      if (isset($all_hl['Hà Nội'])) $top_hl['HN'] = $all_hl['Hà Nội'];
+      if (!$top_hl) $top_hl = $all_hl;
       $phones = [];
-      foreach (wx_hotlines() as $city => $num) {
+      foreach ($top_hl as $city => $num) {
           $phones[] = sprintf(
               '<a href="tel:%s"><strong>%s</strong> (%s)</a>',
               esc_attr(preg_replace('/\D/', '', $num)),
@@ -36,9 +47,18 @@
       <?php endif; ?>
     </div>
 
-    <button type="button" class="wx-burger" aria-label="Mở menu" aria-expanded="false" aria-controls="wx-nav-panel">
-      <span></span><span></span><span></span>
-    </button>
+    <div class="wx-mob-right">
+      <?php if (function_exists('WC')) :
+        $cart_count = WC()->cart ? (int) WC()->cart->get_cart_contents_count() : 0; ?>
+        <a class="wx-cart wx-cart-mob" href="<?php echo esc_url(wc_get_cart_url()); ?>" aria-label="Giỏ hàng">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="wx-cart-count"><?php echo $cart_count; ?></span>
+        </a>
+      <?php endif; ?>
+      <button type="button" class="wx-burger" aria-label="Mở menu" aria-expanded="false" aria-controls="wx-nav-panel">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
 
     <div id="wx-nav-panel" class="head-panel">
       <nav class="main-nav" aria-label="Menu chính">

@@ -3,9 +3,16 @@ defined('ABSPATH') || exit;
 
 // Old content was built with Divi: hide its shortcodes at display time (the database is not modified).
 function wx_undivi($html) {
-    if (strpos((string) $html, '[et_pb_') === false) return $html;
-    $html = preg_replace('/\[et_pb_image[^\]]*?\ssrc="([^"]+)"[^\]]*\]/', '<img src="$1" alt="">', $html);
-    return preg_replace('/\[\/?et_pb_[^\]]*\]/', '', $html);
+    $html = (string) $html;
+    if (strpos($html, '[et_pb_') !== false) {
+        $html = preg_replace('/\[et_pb_image[^\]]*?\ssrc="([^"]+)"[^\]]*\]/', '<img src="$1" alt="">', $html);
+        $html = preg_replace('/\[et_pb_text[^\]]*?\slink_option_url="([^"]+)"[^\]]*\](.*?)\[\/et_pb_text\]/is', '<a href="$1" target="_blank" rel="noopener">$2</a>', $html);
+        $html = preg_replace('/\[\/?et_pb_[^\]]*\]/', '', $html);
+    }
+    // Replace broken "?" from legacy DB emoji encoding (utf8 vs utf8mb4).
+    $html = preg_replace('/(>\s*)\?+(?:\s|&nbsp;|&#160;)*(Dữ liệu an toàn|Tài liệu kỹ thuật)/u', '$1📄 $2', $html);
+    $html = preg_replace('/<(strong|b|span)[^>]*>(?:\s|&nbsp;|&#160;)*\?+(?:\s|&nbsp;|&#160;)*<\/\1>/iu', '', $html);
+    return preg_replace('/((?:^|<(?:h[1-6]|p|li|a|strong|b|span|div)[^>]*>)(?:\s|&nbsp;|&#160;)*)\?+(?:\s|&nbsp;|&#160;)+(?=\S)/imu', '$1', $html);
 }
 foreach (['the_content', 'get_the_excerpt', 'woocommerce_short_description', 'woocommerce_product_get_short_description', 'term_description'] as $hook) {
     add_filter($hook, 'wx_undivi', 5);

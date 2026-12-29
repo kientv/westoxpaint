@@ -11,17 +11,37 @@ $cat_icons = [
 ];
 $default_icon = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7z"/><ellipse cx="12" cy="7" rx="7" ry="2.5"/></svg>';
 $cur_term_id = is_product_category() ? get_queried_object_id() : 0;
-$terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => true, 'orderby' => 'menu_order']);
+$terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false, 'orderby' => 'menu_order']);
+global $wpdb;
+$real_counts = $wpdb->get_results(
+    "SELECT tt.term_id, COUNT(DISTINCT p.ID) AS cnt
+     FROM {$wpdb->term_taxonomy} tt
+     INNER JOIN {$wpdb->term_relationships} tr ON tr.term_taxonomy_id = tt.term_taxonomy_id
+     INNER JOIN {$wpdb->posts} p ON p.ID = tr.object_id
+     WHERE tt.taxonomy = 'product_cat' AND p.post_type = 'product' AND p.post_status = 'publish'
+     GROUP BY tt.term_id",
+    OBJECT_K
+);
 ?>
 <div class="cats"><?php
-if (!is_wp_error($terms)) foreach ($terms as $t) {
-    if ($t->slug === 'uncategorized') continue;
-    $icon = $default_icon;
-    foreach ($cat_icons as $needle => $svg) {
-        if (strpos($t->slug, $needle) !== false) { $icon = $svg; break; }
-    }
-    $cls = $cur_term_id === $t->term_id ? ' class="is-active"' : '';
-    printf('<a%s href="%s"><span class="cat-ico">%s</span><strong>%s</strong><small>%d sản phẩm</small></a>',
-        $cls, esc_url(get_term_link($t)), $icon, esc_html($t->name), (int) $t->count);
-}
-?></div>
+                    if (!is_wp_error($terms)) foreach ($terms as $t) {
+                        if (in_array($t->slug, ['uncategorized', 'chua-phan-loai'], true)) continue;
+                        $icon = $default_icon;
+                        foreach ($cat_icons as $needle => $svg) {
+                            if (strpos($t->slug, $needle) !== false) {
+                                $icon = $svg;
+                                break;
+                            }
+                        }
+                        $cls = $cur_term_id === $t->term_id ? ' class="is-active"' : '';
+                        $cnt = isset($real_counts[$t->term_id]) ? (int) $real_counts[$t->term_id]->cnt : 0;
+                        printf(
+                            '<a%s href="%s"><span class="cat-ico">%s</span><strong>%s</strong><small>%d sản phẩm</small></a>',
+                            $cls,
+                            esc_url(get_term_link($t)),
+                            $icon,
+                            esc_html($t->name),
+                            $cnt
+                        );
+                    }
+                    ?></div>

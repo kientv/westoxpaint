@@ -4,7 +4,7 @@ defined('ABSPATH') || exit;
 /** Editable site content (Appearance > Customize > Westox). Defaults follow the design. */
 function wx_fields() {
     return [
-        'topbar' => ['Thanh trên cùng', 'Tùy chọn 3.293 màu · Pha màu vi tính chính xác · Giao hàng toàn quốc'],
+        'topbar' => ['Thanh trên cùng', 'Tùy chọn 3.293 màu sơn Bắc Mỹ · Pha màu vi tính chính xác · Giao hàng nhanh toàn quốc'],
         'hotlines' => ['Hotline (Khu vực|Số)', "Hà Nội|0397.696.252\nĐà Nẵng|0905.937.259\nTP.HCM|0977.348.644"],
         'email' => ['Email', 'sale@westoxpaint.com'],
         'company' => ['Tên công ty', 'CÔNG TY TNHH SƠN WESTOX'],
@@ -17,9 +17,10 @@ function wx_fields() {
         'hero_title' => ['Tiêu đề banner', 'Sơn nội và ngoại thất Westox'],
         'hero_text' => ['Mô tả banner', 'Chọn từ 3.293 màu, pha màu miễn phí.'],
         'hero_img' => ['URL ảnh banner', ''],
+        'product_video' => ['URL video YouTube trang sản phẩm', 'https://youtu.be/TKzu3o04V3c'],
         'map' => ['URL nhúng Google Maps', 'https://maps.google.com/maps?q=924+Kim+Giang+Ha+Noi&output=embed'],
-        'facebook' => ['URL Facebook', '#'],
-        'youtube' => ['URL YouTube', '#'],
+        'facebook' => ['URL Facebook', 'https://facebook.com/westoxpaint/'],
+        'youtube' => ['URL YouTube', 'https://www.youtube.com/channel/UCSqCJQ4zEOEG5bDYgYwW1Ww'],
         'instagram' => ['URL Instagram', '#'],
         'pinterest' => ['URL Pinterest', '#'],
     ];

@@ -46,4 +46,28 @@ jQuery(function ($) {
     if (!form.find('input[name=add-to-cart]').length) form.append($('<input type="hidden" class="wx-hidden" name="add-to-cart">').val(id));
   });
   $('.single_add_to_cart_button').on('click', () => $('[name=wx_buy]').remove());
+
+  // Quantity stepper (- / +) on single product page.
+  $('.sp-single form.cart .quantity').each(function () {
+    const $q = $(this), $inp = $q.find('input.qty');
+    if (!$inp.length || $q.find('.wx-qty-btn').length) return;
+    $('<button type="button" class="wx-qty-btn" aria-label="Giảm">−</button>').insertBefore($inp).on('click', function () {
+      const min = parseFloat($inp.attr('min')) || 1, cur = parseFloat($inp.val()) || 1;
+      if (cur > min) $inp.val(cur - 1).trigger('change');
+    });
+    $('<button type="button" class="wx-qty-btn" aria-label="Tăng">+</button>').insertAfter($inp).on('click', function () {
+      const max = parseFloat($inp.attr('max')) || 9999, cur = parseFloat($inp.val()) || 1;
+      if (cur < max) $inp.val(cur + 1).trigger('change');
+    });
+  });
+
+  // Single product detail tabs switching.
+  $('.sections nav').on('click', 'a.sp-tab', function (e) {
+    e.preventDefault();
+    const $tab = $(this), id = $tab.attr('href'), $wrap = $tab.closest('.sections');
+    $wrap.find('a.sp-tab').removeClass('is-active').attr('aria-selected', 'false');
+    $tab.addClass('is-active').attr('aria-selected', 'true');
+    $wrap.find('.sp-panel').removeClass('is-active');
+    $wrap.find(id).addClass('is-active');
+  });
 });

@@ -36,28 +36,53 @@ add_action('woocommerce_before_add_to_cart_button', function () {
     wp_enqueue_script('wx-picker', get_theme_file_uri('assets/picker.js'), [], '1.6.0', true);
     wp_localize_script('wx-picker', 'wxPalettes', wx_palettes()); ?>
     <div class="wx-pick">
-      <div class="wx-now"><span class="wx-chip" style="background:#fff"></span><strong class="wx-label">Màu trắng (White)</strong> <input type="search" placeholder="Tìm mã màu (VD: OC-117)" aria-label="Tìm mã màu"></div>
+      <div class="sp-step-head"><strong>2. Chọn màu sơn (Bộ sưu tập 3.293 màu Westox):</strong></div>
+      <div class="wx-now"><span class="wx-chip" style="background:#fff"></span><span class="wx-now-txt">Màu đang chọn: <strong class="wx-label">Màu trắng (White)</strong></span><div class="wx-color-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="search" placeholder="Tìm mã màu (VD: OC-61, HC-16)" aria-label="Tìm mã màu"></div></div>
       <select aria-label="Bộ màu" hidden></select><div class="wx-tabs"></div>
       <div class="wx-grid"></div>
       <input type="hidden" name="wx_color" value="white">
-    </div><?php
+    </div>
+    <div class="sp-step-head sp-step-buy"><strong>3. Số lượng &amp; Đặt mua:</strong></div><?php
 });
 // Look the code up server-side so the client cannot submit arbitrary names.
-function wx_find($code) {
-    foreach (wx_palettes() as $list) foreach ($list as $c) if ("$c[2]|$c[1]" === $code) return "$c[1] ($c[2])";
-    return 'Màu trắng (White)';
+function wx_find_info($code) {
+    foreach (wx_palettes() as $list) {
+        foreach ($list as $c) {
+            if ("$c[2]|$c[1]" === $code || "$c[1] ($c[2])" === $code) {
+                return ['label' => "$c[1] ($c[2])", 'hex' => $c[0]];
+            }
+        }
+    }
+    return ['label' => 'Màu trắng (White)', 'hex' => '#ffffff'];
 }
+function wx_find($code) { return wx_find_info($code)['label']; }
 add_filter('woocommerce_add_cart_item_data', function ($data, $id) {
-    if (wx_tintable($id) && isset($_POST['wx_color'])) $data['wx_color'] = wx_find(sanitize_text_field(wp_unslash($_POST['wx_color'])));
+    if (wx_tintable($id)) {
+        $raw = isset($_POST['wx_color']) ? sanitize_text_field(wp_unslash($_POST['wx_color'])) : 'white';
+        $info = wx_find_info($raw);
+        $data['wx_color'] = $info['label'];
+        $data['wx_hex'] = $info['hex'];
+    }
     return $data;
 }, 10, 2);
 add_filter('woocommerce_get_item_data', function ($rows, $item) {
-    if (!empty($item['wx_color'])) $rows[] = ['key' => 'Màu', 'value' => $item['wx_color']];
+    if (!empty($item['wx_color'])) {
+        $hex = !empty($item['wx_hex']) ? $item['wx_hex'] : wx_find_info($item['wx_color'])['hex'];
+        $rows[] = [
+            'key'     => 'Màu',
+            'value'   => $item['wx_color'],
+            'display' => '<span class="wx-cart-color"><span class="wx-cart-swatch" style="background:' . esc_attr($hex) . '"></span><span>' . esc_html($item['wx_color']) . '</span></span>',
+        ];
+    }
     return $rows;
 }, 10, 2);
 add_action('woocommerce_checkout_create_order_line_item', function ($line, $key, $values) {
     if (!empty($values['wx_color'])) $line->add_meta_data('Màu', $values['wx_color']);
 }, 10, 3);
 add_action('woocommerce_before_single_product_summary', function () {
-    if (wx_tintable(get_the_ID()) && wx_palettes()) echo '<div class="wx-preview"><span class="wx-chip" style="background:#fff"></span><div>Màu tường mô phỏng<br><strong>Màu trắng (White)</strong></div></div>';
+    if (!wx_tintable(get_the_ID()) || !wx_palettes()) return;
+    $finish = function_exists('wx_product_finish_badge') ? wx_product_finish_badge(get_the_title()) : '';
+    echo '<div class="wx-preview"><span class="wx-chip" style="background:#fff"></span><div class="wx-preview-txt"><span>Màu tường mô phỏng:</span><strong>Màu trắng (White)</strong></div>'
+        . ($finish ? '<span class="wx-preview-badge">' . esc_html($finish) . '</span>' : '')
+        . '</div>';
 }, 22);
