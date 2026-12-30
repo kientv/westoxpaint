@@ -2935,10 +2935,6 @@ img {
   color: #fff
 }
 
-.overview-text .box_download_pdf {
-  display: none
-}
-
 .overview-text img[src*="choi-son"],
 .overview-text img[src*="lan-son"],
 .overview-text img[src*="sung-phun-son"],

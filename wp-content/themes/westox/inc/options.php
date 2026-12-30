@@ -2,7 +2,8 @@
 defined('ABSPATH') || exit;
 
 /** Editable site content (Appearance > Customize > Westox). Defaults follow the design. */
-function wx_fields() {
+function wx_fields()
+{
     return [
         'topbar' => ['Thanh trên cùng', 'Tùy chọn 3.293 màu sơn Bắc Mỹ · Pha màu vi tính chính xác · Giao hàng nhanh toàn quốc'],
         'hotlines' => ['Hotline (Khu vực|Số)', "Hà Nội|0397.696.252\nĐà Nẵng|0905.937.259\nTP.HCM|0977.348.644"],
@@ -25,15 +26,29 @@ function wx_fields() {
         'pinterest' => ['URL Pinterest', '#'],
     ];
 }
-function wx($key) { return get_theme_mod("wx_$key") ?: wx_fields()[$key][1]; }
-function wx_lines($key) { return array_filter(array_map('trim', preg_split('/\R/u', wx($key)))); }
-function wx_list($key) { foreach (wx_lines($key) as $l) echo '<li>' . esc_html($l) . '</li>'; }
-function wx_hotlines() {
+function wx($key)
+{
+    return get_theme_mod("wx_$key") ?: wx_fields()[$key][1];
+}
+function wx_lines($key)
+{
+    return array_filter(array_map('trim', preg_split('/\R/u', wx($key))));
+}
+function wx_list($key)
+{
+    foreach (wx_lines($key) as $l) echo '<li>' . esc_html($l) . '</li>';
+}
+function wx_hotlines()
+{
     $out = [];
-    foreach (wx_lines('hotlines') as $l) { [$c, $n] = array_pad(explode('|', $l, 2), 2, ''); $out[$c] = $n; }
+    foreach (wx_lines('hotlines') as $l) {
+        [$c, $n] = array_pad(explode('|', $l, 2), 2, '');
+        $out[$c] = $n;
+    }
     return $out;
 }
-function wx_phones() {
+function wx_phones()
+{
     foreach (wx_hotlines() as $city => $n) printf('<div>%s: <a href="tel:%s">%s</a></div>', esc_html($city), esc_attr(preg_replace('/\D/', '', $n)), esc_html($n));
 }
 add_action('customize_register', function ($c) {

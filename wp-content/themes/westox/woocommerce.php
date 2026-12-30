@@ -2,10 +2,23 @@
 <?php if (is_product()) : ?>
 <main class="wrap"><?php woocommerce_content(); ?></main>
 <?php else :
-    $title = is_shop() ? 'Hệ Sinh Thái Sơn & Chất Phủ WESTOX' : woocommerce_page_title(false);
-    $raw = wx_undivi(is_shop() ? '' : term_description());
-    $lines = array_values(array_filter(array_map('trim', preg_split('/\R+/u', wp_strip_all_tags(preg_replace('/<\/?(p|div|br|h[1-6]|li)[^>]*>/i', "\n", (string) $raw))))));
-    $desc = $lines ? wp_trim_words($lines[0], 45, '...') : 'Giải pháp bảo vệ & thẩm mỹ toàn diện cho mọi công trình từ nội thất, ngoại thất đến kim loại, gỗ, chống thấm, chống nóng và chống cháy. Giao hàng nhanh toàn quốc.';
+    if (is_search()) {
+        $s_term = trim((string) get_search_query());
+        $found = (int) $GLOBALS['wp_query']->found_posts;
+        $title = $s_term !== '' ? sprintf('Kết quả tìm kiếm: “%s”', $s_term) : 'Tìm kiếm sản phẩm';
+        if ($s_term !== '') {
+            $desc = $found > 0
+                ? sprintf('Tìm thấy %d sản phẩm phù hợp với từ khóa “%s”.', $found, $s_term)
+                : sprintf('Không tìm thấy sản phẩm nào phù hợp với từ khóa “%s”.', $s_term);
+        } else {
+            $desc = 'Nhập tên dòng sơn, mã sản phẩm hoặc nhu cầu (nội thất, ngoại thất, chống thấm, kim loại, gỗ...) để tìm nhanh.';
+        }
+    } else {
+        $title = is_shop() ? 'Hệ Sinh Thái Sơn & Chất Phủ WESTOX' : woocommerce_page_title(false);
+        $raw = wx_undivi(is_shop() ? '' : term_description());
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R+/u', wp_strip_all_tags(preg_replace('/<\/?(p|div|br|h[1-6]|li)[^>]*>/i', "\n", (string) $raw))))));
+        $desc = $lines ? wp_trim_words($lines[0], 45, '...') : 'Giải pháp bảo vệ & thẩm mỹ toàn diện cho mọi công trình từ nội thất, ngoại thất đến kim loại, gỗ, chống thấm, chống nóng và chống cháy. Giao hàng nhanh toàn quốc.';
+    }
 ?>
 <section class="shophead">
   <div class="wrap shophead-inner">
